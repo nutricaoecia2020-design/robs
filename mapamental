@@ -2,152 +2,276 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Mapa Mental OAB - Editável</title>
+<title>Mapa Mental OAB - Profissional</title>
 <style>
-  @page { size: A4 landscape; margin: 10mm; }
+  @page { size: A4 landscape; margin: 5mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  
   body {
-    font-family: Arial, sans-serif;
-    background-color: #f1f5f9;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #1e293b;
     margin: 0;
-    padding: 20px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
+
   .toolbar {
-    margin-bottom: 15px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 8px 20px;
+    border-radius: 50px;
+    margin-bottom: 12px;
     display: flex;
     gap: 10px;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
   }
   button {
-    background-color: #1e3a8a;
-    color: white;
     border: none;
-    padding: 10px 20px;
-    border-radius: 6px;
+    padding: 7px 15px;
+    border-radius: 20px;
     cursor: pointer;
-    font-weight: bold;
-    font-size: 14px;
+    font-weight: 600;
+    font-size: 12px;
+    color: white;
+    transition: 0.2s;
   }
-  button:hover { background-color: #1d4ed8; }
-  
-  /* Folha A4 Paisagem */
+  button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-pdf { background: #2563eb; }
+  .btn-save { background: #059669; }
+  .btn-open { background: #d97706; }
+  .btn-clear { background: #dc2626; }
+  .status { color: #34d399; font-size: 12px; font-weight: 600; margin-left: 8px; }
+
   .folha {
-    width: 277mm;
-    height: 190mm;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 287mm;
+    height: 196mm;
+    background-color: #f8fafc;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 16px 16px;
+    border-radius: 14px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
     position: relative;
-    padding: 15px;
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: 1fr 220px 1fr;
-    grid-template-rows: 1fr 120px 1fr;
-    gap: 20px;
   }
 
-  /* Linhas conectoras de fundo */
+  .topo-ficha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
+  }
+  .topo-ficha .marca { font-weight: 800; font-size: 14px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .topo-ficha .meta { display: flex; gap: 15px; font-size: 12px; }
+  .meta-item { background: rgba(255,255,255,0.12); padding: 3px 10px; border-radius: 6px; outline: none; min-width: 110px; }
+  .meta-item:empty:before { content: attr(data-placeholder); color: #94a3b8; }
+
+  .grid-mapa {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 260px 1fr;
+    grid-template-rows: 1fr 125px 1fr;
+    gap: 12px;
+    position: relative;
+  }
+
+  /* Apenas linhas superiores e laterais (linhas inferiores removidas) */
   .linhas {
     position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
     z-index: 1;
   }
 
-  /* Estilo das Caixas */
-  .bloco {
-    background: #f8fafc;
-    border: 2px solid #1e3a8a;
-    border-radius: 10px;
-    padding: 10px;
+  .card {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid;
     display: flex;
     flex-direction: column;
-    z-index: 2;
+    padding: 8px 10px;
+    position: relative;
+    z-index: 5;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    cursor: text;
   }
-  .bloco-centro {
-    grid-column: 2;
-    grid-row: 2;
-    border-color: #991b1b;
-    background: #fef2f2;
-  }
-  .sup-esq { grid-column: 1; grid-row: 1; }
-  .sup-dir { grid-column: 3; grid-row: 1; }
-  .inf-esq { grid-column: 1; grid-row: 3; }
-  .inf-dir { grid-column: 3; grid-row: 3; }
-
-  .titulo-bloco {
-    font-size: 12px;
-    font-weight: bold;
-    color: #1e3a8a;
-    margin-bottom: 6px;
+  .card-header {
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: white;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
-  .bloco-centro .titulo-bloco { color: #991b1b; text-align: center; }
-
-  textarea {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background: transparent;
-    resize: none;
-    font-family: Arial, sans-serif;
-    font-size: 13px;
+  .card-body {
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.4;
     color: #1e293b;
     outline: none;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    padding: 2px 4px;
+    overflow-y: auto;
   }
-  .bloco-centro textarea {
-    text-align: center;
-    font-weight: bold;
-    font-size: 15px;
+  .card-body:empty:before {
+    content: attr(data-placeholder);
+    color: #94a3b8;
+    font-style: italic;
   }
 
-  /* Oculta o botão na hora de gerar o PDF */
+  .c1 { grid-column: 1; grid-row: 1; border-color: #3b82f6; background: #eff6ff; }
+  .c1 .card-header { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+
+  .c-top { grid-column: 2; grid-row: 1; border-color: #06b6d4; background: #ecfeff; }
+  .c-top .card-header { background: linear-gradient(135deg, #0e7490, #06b6d4); }
+
+  .c2 { grid-column: 3; grid-row: 1; border-color: #10b981; background: #ecfdf5; }
+  .c2 .card-header { background: linear-gradient(135deg, #047857, #10b981); }
+
+  .c-left { grid-column: 1; grid-row: 2; border-color: #6366f1; background: #eef2ff; }
+  .c-left .card-header { background: linear-gradient(135deg, #4338ca, #6366f1); }
+
+  .c-center {
+    grid-column: 2;
+    grid-row: 2;
+    border: 3px solid #991b1b;
+    background: linear-gradient(180deg, #fef2f2 0%, #fffbeb 100%);
+    box-shadow: 0 8px 20px rgba(153, 27, 27, 0.22);
+  }
+  .c-center .card-header {
+    background: linear-gradient(135deg, #7f1d1d, #b91c1c);
+    justify-content: center;
+    border-bottom: 2px solid #f59e0b;
+  }
+  .c-center .card-body {
+    text-align: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: #7f1d1d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .c-right { grid-column: 3; grid-row: 2; border-color: #ec4899; background: #fdf2f8; }
+  .c-right .card-header { background: linear-gradient(135deg, #be185d, #ec4899); }
+
+  .c3 { grid-column: 1; grid-row: 3; border-color: #f59e0b; background: #fffbeb; }
+  .c3 .card-header { background: linear-gradient(135deg, #b45309, #f59e0b); }
+
+  .c-bot { grid-column: 2; grid-row: 3; border-color: #14b8a6; background: #f0fdfa; }
+  .c-bot .card-header { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+
+  .c4 { grid-column: 3; grid-row: 3; border-color: #8b5cf6; background: #f5f3ff; }
+  .c4 .card-header { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+
   @media print {
     body { background: none; padding: 0; }
-    .toolbar { display: none; }
-    .folha { box-shadow: none; width: 100%; height: 100%; }
+    .toolbar { display: none !important; }
+    .folha { width: 287mm; height: 196mm; box-shadow: none; border-radius: 0; }
+    .card-body:empty:before, .meta-item:empty:before { content: ""; }
   }
 </style>
 </head>
 <body>
 
   <div class="toolbar">
-    <button onclick="window.print()">Salvar como PDF / Imprimir</button>
+    <button class="btn-pdf" onclick="window.print()">🖨️ Salvar PDF</button>
+    <button class="btn-save" onclick="baixar()">💾 Salvar Arquivo</button>
+    <button class="btn-open" onclick="document.getElementById('fileIn').click()">📂 Abrir Arquivo</button>
+    <input type="file" id="fileIn" accept=".json" style="display:none" onchange="abrir(event)">
+    <button class="btn-clear" onclick="limpar()">🗑️ Limpar Tudo</button>
+    <span class="status" id="st">✓ Pronto</span>
   </div>
 
   <div class="folha">
-    <!-- Linhas cruzadas conectando o centro aos 4 cantos -->
-    <svg class="linhas">
-      <line x1="25%" y1="25%" x2="75%" y2="75%" stroke="#94a3b8" stroke-width="2" />
-      <line x1="75%" y1="25%" x2="25%" y2="75%" stroke="#94a3b8" stroke-width="2" />
-    </svg>
-
-    <div class="bloco sup-esq">
-      <div class="titulo-bloco">1. Conceito e Natureza Jurídica</div>
-      <textarea placeholder="Digite aqui..."></textarea>
+    <div class="topo-ficha">
+      <div class="marca">⚖️ MAPA MENTAL ESTRATÉGICO • EXAME DE ORDEM (OAB)</div>
+      <div class="meta">
+        <div class="meta-item" contenteditable="true" id="m-disc" data-placeholder="Disciplina..."></div>
+        <div class="meta-item" contenteditable="true" id="m-data" data-placeholder="Data / Revisão..."></div>
+      </div>
     </div>
 
-    <div class="bloco sup-dir">
-      <div class="titulo-bloco">2. Base Legal (Artigos / Leis)</div>
-      <textarea placeholder="Digite aqui..."></textarea>
-    </div>
+    <div class="grid-mapa">
+      <!-- Linhas inferiores removidas conforme solicitado -->
+      <svg class="linhas" viewBox="0 0 1000 600" preserveAspectRatio="none">
+        <line x1="500" y1="300" x2="180" y2="100" stroke="#3b82f6" stroke-width="3" stroke-dasharray="6,6"/>
+        <line x1="500" y1="300" x2="820" y2="100" stroke="#10b981" stroke-width="3" stroke-dasharray="6,6"/>
+        <line x1="500" y1="300" x2="500" y2="80" stroke="#06b6d4" stroke-width="3"/>
+        <line x1="500" y1="300" x2="150" y2="300" stroke="#6366f1" stroke-width="3"/>
+        <line x1="500" y1="300" x2="850" y2="300" stroke="#ec4899" stroke-width="3"/>
+      </svg>
 
-    <div class="bloco bloco-centro">
-      <div class="titulo-bloco">Tema / Disciplina</div>
-      <textarea placeholder="Ex: Recurso de Apelação"></textarea>
-    </div>
+      <div class="card c1" onclick="focar(this)">
+        <div class="card-header">📘 1. Conceito e Natureza Jurídica</div>
+        <div class="card-body" contenteditable="true" id="b1" data-placeholder="Definição, características e classificação..."></div>
+      </div>
 
-    <div class="bloco inf-esq">
-      <div class="titulo-bloco">3. Requisitos e Prazos</div>
-      <textarea placeholder="Digite aqui..."></textarea>
-    </div>
+      <div class="card c-top" onclick="focar(this)">
+        <div class="card-header">🔑 Palavras-Chave</div>
+        <div class="card-body" contenteditable="true" id="btop" data-placeholder="Termos essenciais para memorizar..."></div>
+      </div>
 
-    <div class="bloco inf-dir">
-      <div class="titulo-bloco">4. Exceções e Súmulas</div>
-      <textarea placeholder="Digite aqui..."></textarea>
+      <div class="card c2" onclick="focar(this)">
+        <div class="card-header">📜 2. Base Legal (Artigos e Leis)</div>
+        <div class="card-body" contenteditable="true" id="b2" data-placeholder="Artigos da CF/88, Códigos e Leis Especiais..."></div>
+      </div>
+
+      <div class="card c-left" onclick="focar(this)">
+        <div class="card-header">📌 Observação Importante 1</div>
+        <div class="card-body" contenteditable="true" id="bleft" data-placeholder="Anotações extras ou exemplos práticos..."></div>
+      </div>
+
+      <div class="card c-center" onclick="focar(this)">
+        <div class="card-header">⚖️ TEMA PRINCIPAL</div>
+        <div class="card-body" contenteditable="true" id="bcenter" data-placeholder="Digite o Tema Central&#10;(Ex: Recurso de Apelação)"></div>
+      </div>
+
+      <div class="card c-right" onclick="focar(this)">
+        <div class="card-header">💡 Observação Importante 2</div>
+        <div class="card-body" contenteditable="true" id="bright" data-placeholder="Jurisprudência, teses ou dicas de prova..."></div>
+      </div>
+
+      <div class="card c3" onclick="focar(this)">
+        <div class="card-header">⏳ 3. Requisitos e Prazos</div>
+        <div class="card-body" contenteditable="true" id="b3" data-placeholder="Prazos processuais, legitimidade e cabimento..."></div>
+      </div>
+
+      <div class="card c-bot" onclick="focar(this)">
+        <div class="card-header">🎯 Ponto de Atenção / Dica FGV</div>
+        <div class="card-body" contenteditable="true" id="bbot" data-placeholder="Resumo final para não cair em pegadinhas..."></div>
+      </div>
+
+      <div class="card c4" onclick="focar(this)">
+        <div class="card-header">⚠️ 4. Exceções e Súmulas</div>
+        <div class="card-body" contenteditable="true" id="b4" data-placeholder="Súmulas do STF/STJ e exceções à regra..."></div>
+      </div>
     </div>
   </div>
 
-</body>
-</html>
+  <script>
+    const campos = document.querySelectorAll('[contenteditable="true"]');
+    const st = document.getElementById('st');
+
+    function focar(card) {
+      const body = card.querySelector('.card-body');
+      if (body && document.activeElement !== body) body.focus();
+
