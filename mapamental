@@ -1,96 +1,153 @@
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4, landscape
-from reportlab.pdfgen import canvas
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Mapa Mental OAB - Editável</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .toolbar {
+    margin-bottom: 15px;
+    display: flex;
+    gap: 10px;
+  }
+  button {
+    background-color: #1e3a8a;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  button:hover { background-color: #1d4ed8; }
+  
+  /* Folha A4 Paisagem */
+  .folha {
+    width: 277mm;
+    height: 190mm;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    position: relative;
+    padding: 15px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr 220px 1fr;
+    grid-template-rows: 1fr 120px 1fr;
+    gap: 20px;
+  }
 
+  /* Linhas conectoras de fundo */
+  .linhas {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
 
-def criar_pdf_mapa_mental(nome_arquivo="Mapa_Mental_OAB_Editavel.pdf"):
-    largura, altura = landscape(A4)
-    c = canvas.Canvas(nome_arquivo, pagesize=landscape(A4))
-    form = c.acroForm
+  /* Estilo das Caixas */
+  .bloco {
+    background: #f8fafc;
+    border: 2px solid #1e3a8a;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    z-index: 2;
+  }
+  .bloco-centro {
+    grid-column: 2;
+    grid-row: 2;
+    border-color: #991b1b;
+    background: #fef2f2;
+  }
+  .sup-esq { grid-column: 1; grid-row: 1; }
+  .sup-dir { grid-column: 3; grid-row: 1; }
+  .inf-esq { grid-column: 1; grid-row: 3; }
+  .inf-dir { grid-column: 3; grid-row: 3; }
 
-    # Título Superior
-    c.setFont("Helvetica-Bold", 14)
-    c.drawString(40, altura - 40, "MAPA MENTAL - PREPARAÇÃO OAB")
+  .titulo-bloco {
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e3a8a;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .bloco-centro .titulo-bloco { color: #991b1b; text-align: center; }
 
-    # Função auxiliar para desenhar caixa e campo editável
-    def criar_bloco(
-        x, y, w, h, titulo, nome_campo, cor_borda=colors.HexColor("#1E3A8A")
-    ):
-        # Desenha a forma (retângulo arredondado)
-        c.setStrokeColor(cor_borda)
-        c.setFillColor(colors.HexColor("#F8FAFC"))
-        c.setLineWidth(1.5)
-        c.roundRect(x, y, w, h, 8, stroke=1, fill=1)
+  textarea {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    resize: none;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #1e293b;
+    outline: none;
+  }
+  .bloco-centro textarea {
+    text-align: center;
+    font-weight: bold;
+    font-size: 15px;
+  }
 
-        # Rótulo da forma
-        c.setFillColor(cor_borda)
-        c.setFont("Helvetica-Bold", 10)
-        c.drawString(x + 10, y + h - 18, titulo)
+  /* Oculta o botão na hora de gerar o PDF */
+  @media print {
+    body { background: none; padding: 0; }
+    .toolbar { display: none; }
+    .folha { box-shadow: none; width: 100%; height: 100%; }
+  }
+</style>
+</head>
+<body>
 
-        # Campo de texto editável interno
-        form.textfield(
-            name=nome_campo,
-            x=x + 8,
-            y=y + 8,
-            width=w - 16,
-            height=h - 30,
-            borderWidth=0,
-            fillColor=colors.white,
-            textColor=colors.black,
-            fontSize=10,
-            fieldFlags="multiline",  # Permite várias linhas de texto
-        )
+  <div class="toolbar">
+    <button onclick="window.print()">Salvar como PDF / Imprimir</button>
+  </div>
 
-    # Coordenadas Centrais
-    cx, cy = largura / 2, altura / 2 - 10
-    w_centro, h_centro = 200, 90
+  <div class="folha">
+    <!-- Linhas cruzadas conectando o centro aos 4 cantos -->
+    <svg class="linhas">
+      <line x1="25%" y1="25%" x2="75%" y2="75%" stroke="#94a3b8" stroke-width="2" />
+      <line x1="75%" y1="25%" x2="25%" y2="75%" stroke="#94a3b8" stroke-width="2" />
+    </svg>
 
-    # Linhas conectoras (do centro para os 4 cantos)
-    c.setStrokeColor(colors.gray)
-    c.setLineWidth(1.5)
-    c.line(cx, cy, 180, altura - 150)  # Sup Esq
-    c.line(cx, cy, largura - 180, altura - 150)  # Sup Dir
-    c.line(cx, cy, 180, 130)  # Inf Esq
-    c.line(cx, cy, largura - 180, 130)  # Inf Dir
+    <div class="bloco sup-esq">
+      <div class="titulo-bloco">1. Conceito e Natureza Jurídica</div>
+      <textarea placeholder="Digite aqui..."></textarea>
+    </div>
 
-    # 1. Bloco Central (Tema Principal)
-    criar_bloco(
-        cx - w_centro / 2,
-        cy - h_centro / 2,
-        w_centro,
-        h_centro,
-        "TEMA / DISCIPLINA",
-        "campo_tema",
-        colors.HexColor("#991B1B"),
-    )
+    <div class="bloco sup-dir">
+      <div class="titulo-bloco">2. Base Legal (Artigos / Leis)</div>
+      <textarea placeholder="Digite aqui..."></textarea>
+    </div>
 
-    # 2. Blocos Periféricos (Ramificações)
-    criar_bloco(
-        40, altura - 240, 260, 160, "1. CONCEITO E NATUREZA", "campo_conceito"
-    )
-    criar_bloco(
-        largura - 300,
-        altura - 240,
-        260,
-        160,
-        "2. BASE LEGAL (ARTIGOS)",
-        "campo_lei",
-    )
-    criar_bloco(
-        40, 50, 260, 160, "3. REQUISITOS / PRAZOS", "campo_requisitos"
-    )
-    criar_bloco(
-        largura - 300,
-        50,
-        260,
-        160,
-        "4. EXCEÇÕES E SÚMULAS",
-        "campo_excecoes",
-    )
+    <div class="bloco bloco-centro">
+      <div class="titulo-bloco">Tema / Disciplina</div>
+      <textarea placeholder="Ex: Recurso de Apelação"></textarea>
+    </div>
 
-    c.save()
-    print(f"Arquivo '{nome_arquivo}' criado com sucesso!")
+    <div class="bloco inf-esq">
+      <div class="titulo-bloco">3. Requisitos e Prazos</div>
+      <textarea placeholder="Digite aqui..."></textarea>
+    </div>
 
+    <div class="bloco inf-dir">
+      <div class="titulo-bloco">4. Exceções e Súmulas</div>
+      <textarea placeholder="Digite aqui..."></textarea>
+    </div>
+  </div>
 
-if __name__ == "__main__":
-    criar_pdf_mapa_mental()
+</body>
+</html>
