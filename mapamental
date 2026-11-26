@@ -1,0 +1,96 @@
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.pdfgen import canvas
+
+
+def criar_pdf_mapa_mental(nome_arquivo="Mapa_Mental_OAB_Editavel.pdf"):
+    largura, altura = landscape(A4)
+    c = canvas.Canvas(nome_arquivo, pagesize=landscape(A4))
+    form = c.acroForm
+
+    # Título Superior
+    c.setFont("Helvetica-Bold", 14)
+    c.drawString(40, altura - 40, "MAPA MENTAL - PREPARAÇÃO OAB")
+
+    # Função auxiliar para desenhar caixa e campo editável
+    def criar_bloco(
+        x, y, w, h, titulo, nome_campo, cor_borda=colors.HexColor("#1E3A8A")
+    ):
+        # Desenha a forma (retângulo arredondado)
+        c.setStrokeColor(cor_borda)
+        c.setFillColor(colors.HexColor("#F8FAFC"))
+        c.setLineWidth(1.5)
+        c.roundRect(x, y, w, h, 8, stroke=1, fill=1)
+
+        # Rótulo da forma
+        c.setFillColor(cor_borda)
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(x + 10, y + h - 18, titulo)
+
+        # Campo de texto editável interno
+        form.textfield(
+            name=nome_campo,
+            x=x + 8,
+            y=y + 8,
+            width=w - 16,
+            height=h - 30,
+            borderWidth=0,
+            fillColor=colors.white,
+            textColor=colors.black,
+            fontSize=10,
+            fieldFlags="multiline",  # Permite várias linhas de texto
+        )
+
+    # Coordenadas Centrais
+    cx, cy = largura / 2, altura / 2 - 10
+    w_centro, h_centro = 200, 90
+
+    # Linhas conectoras (do centro para os 4 cantos)
+    c.setStrokeColor(colors.gray)
+    c.setLineWidth(1.5)
+    c.line(cx, cy, 180, altura - 150)  # Sup Esq
+    c.line(cx, cy, largura - 180, altura - 150)  # Sup Dir
+    c.line(cx, cy, 180, 130)  # Inf Esq
+    c.line(cx, cy, largura - 180, 130)  # Inf Dir
+
+    # 1. Bloco Central (Tema Principal)
+    criar_bloco(
+        cx - w_centro / 2,
+        cy - h_centro / 2,
+        w_centro,
+        h_centro,
+        "TEMA / DISCIPLINA",
+        "campo_tema",
+        colors.HexColor("#991B1B"),
+    )
+
+    # 2. Blocos Periféricos (Ramificações)
+    criar_bloco(
+        40, altura - 240, 260, 160, "1. CONCEITO E NATUREZA", "campo_conceito"
+    )
+    criar_bloco(
+        largura - 300,
+        altura - 240,
+        260,
+        160,
+        "2. BASE LEGAL (ARTIGOS)",
+        "campo_lei",
+    )
+    criar_bloco(
+        40, 50, 260, 160, "3. REQUISITOS / PRAZOS", "campo_requisitos"
+    )
+    criar_bloco(
+        largura - 300,
+        50,
+        260,
+        160,
+        "4. EXCEÇÕES E SÚMULAS",
+        "campo_excecoes",
+    )
+
+    c.save()
+    print(f"Arquivo '{nome_arquivo}' criado com sucesso!")
+
+
+if __name__ == "__main__":
+    criar_pdf_mapa_mental()
